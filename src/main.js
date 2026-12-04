@@ -1,4 +1,6 @@
 import './style.css';
+import '../menu-motion.css';
+import '../race-flow.css';
 import { createGame } from './game/Game.js';
 
 const mount = document.querySelector('#mount');
@@ -9,7 +11,12 @@ const speedLabel = document.querySelector('#speed');
 const lapLabel = document.querySelector('#lap-label');
 const gateLabel = document.querySelector('#gate-label');
 const progressBar = document.querySelector('#race-progress');
-const raceMessage = document.querySelector('#race-message');
+const countdownEl = document.querySelector('#countdown');
+const countdownLabel = document.querySelector('#countdown-label');
+const resultsMenu = document.querySelector('#results-menu');
+const resultsPlace = document.querySelector('#results-place');
+const resultsTime = document.querySelector('#results-time');
+const resultsLaps = document.querySelector('#results-laps');
 const positionLabel = document.querySelector('#position-label');
 const chosenModeLabel = document.querySelector('#chosen-mode-label');
 const infoModeLabel = document.querySelector('#info-mode-label');
@@ -33,22 +40,79 @@ const modeDetails = {
 };
 
 let selectedMode = 'solo';
+// Duração da animação de saída do menu (deve acompanhar .menu-screen.is-leaving no CSS).
+const MENU_LEAVE_MS = 450;
+let menuLeaveTimer = 0;
+// Pequena pausa entre cruzar a linha de chegada e abrir o resultado, para a chegada "respirar".
+const RESULTS_DELAY_MS = 900;
+let resultsTimer = 0;
 
+// A entrada animada de cada tela é feita em CSS (:not([hidden])); aqui só alternamos o atributo.
 function showStep(stepId) {
   for (const step of menuSteps) step.hidden = step.id !== stepId;
+}
+
+// Some com o menu com uma saída curta enquanto a câmera já voa para a largada.
+function leaveMenu() {
+  clearTimeout(menuLeaveTimer);
+  mainMenu.classList.add('is-leaving');
+  menuLeaveTimer = setTimeout(() => {
+    mainMenu.hidden = true;
+    mainMenu.classList.remove('is-leaving');
+  }, MENU_LEAVE_MS);
+}
+
+function showMenu() {
+  clearTimeout(menuLeaveTimer);
+  mainMenu.classList.remove('is-leaving');
+  mainMenu.hidden = false;
+  showStep('mode-step');
 }
 
 function updateRaceHud(race) {
   lapLabel.innerHTML = race.finished ? 'FIM <small>✓</small>' : `${race.lap} <small>/ ${race.totalLaps}</small>`;
   gateLabel.textContent = `${race.passedCheckpoints} / ${race.totalCheckpoints} PONTOS`;
   progressBar.style.width = `${race.finished ? 100 : (race.passedCheckpoints / race.totalCheckpoints) * 100}%`;
-  if (race.finished) {
-    raceMessage.hidden = false;
-    requestAnimationFrame(() => raceMessage.classList.add('is-visible'));
-  } else {
-    raceMessage.classList.remove('is-visible');
-    raceMessage.hidden = true;
+  // Qualquer reinício ou volta ao menu passa por aqui com finished=false e fecha o resultado.
+  if (!race.finished) hideResults();
+}
+
+function formatRaceTime(seconds) {
+  const centiseconds = Math.round(seconds * 100);
+  const minutes = Math.floor(centiseconds / 6000);
+  const rest = ((centiseconds % 6000) / 100).toFixed(2);
+  return `${minutes}:${rest.padStart(5, '0')}`;
+}
+
+function showResults(result) {
+  clearTimeout(resultsTimer);
+  resultsTimer = setTimeout(() => {
+    resultsPlace.textContent = `${result.place}º`;
+    resultsTime.textContent = formatRaceTime(result.time);
+    resultsLaps.textContent = String(result.laps);
+    resultsMenu.hidden = false;
+    document.querySelector('#results-again').focus();
+  }, RESULTS_DELAY_MS);
+}
+
+function hideResults() {
+  clearTimeout(resultsTimer);
+  resultsMenu.hidden = true;
+}
+
+// Reinicia a animação do número a cada mudança (remove, força o layout e readiciona a classe).
+function showCountdown(label) {
+  if (label === null) {
+    countdownEl.hidden = true;
+    countdownEl.classList.remove('is-pop', 'is-go');
+    return;
   }
+  countdownLabel.textContent = label;
+  countdownEl.hidden = false;
+  countdownEl.classList.toggle('is-go', label === 'GO');
+  countdownEl.classList.remove('is-pop');
+  void countdownEl.offsetWidth;
+  countdownEl.classList.add('is-pop');
 }
 
 function updatePauseUi(state) {
@@ -67,6 +131,8 @@ const game = createGame(
     positionLabel.textContent = `${position.place}º`;
   },
   updatePauseUi,
+  showCountdown,
+  showResults,
 );
 
 document.querySelectorAll('.mode-option').forEach((button) => {
@@ -94,7 +160,7 @@ document.querySelectorAll('[data-role]').forEach((button) => {
       showModeUnavailable();
       return;
     }
-    mainMenu.hidden = true;
+    leaveMenu();
     game.start(selectedMode);
   });
 });
@@ -108,11 +174,14 @@ document.querySelectorAll('[data-back]').forEach((button) => {
 document.querySelector('#pause-button').addEventListener('click', () => game.togglePause());
 document.querySelector('#resume-button').addEventListener('click', () => game.setPaused(false));
 document.querySelector('#restart-button').addEventListener('click', () => game.restart());
-document.querySelector('#menu-button').addEventListener('click', () => {
+function backToMenu() {
   pauseMenu.hidden = true;
-  mainMenu.hidden = false;
-  showStep('mode-step');
+  hideResults();
+  showMenu();
   game.returnToMenu();
-});
+}
+document.querySelector('#menu-button').addEventListener('click', backToMenu);
+document.querySelector('#results-menu-button').addEventListener('click', backToMenu);
+document.querySelector('#results-again').addEventListener('click', () => game.restart());
 
 window.addEventListener('pagehide', () => game.dispose(), { once: true });

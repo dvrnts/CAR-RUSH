@@ -6,12 +6,22 @@ import { createKeyboardInput } from '../input/keyboard.js';
 import { createRaceProgress } from '../track/RaceProgress.js';
 import { createRival, getTrackPose } from '../ai/createRival.js';
 
-export function createGame(container, onSpeedChange = () => {}, onRaceChange = () => {}, onPositionChange = () => {}, onPauseChange = () => {}) {
+// Câmera de corrida (perseguição) e câmera de vitrine do menu (mais "telefoto").
+const GAME_FOV = 62;
+const ATTRACT_FOV = 44;
+// Duração do voo da câmera de vitrine até a câmera de perseguição, em segundos.
+const FLY_IN_SECONDS = 1.6;
+// Largada: 3 segundos de contagem e um instante de "GO" com os controles já liberados.
+const COUNTDOWN_SECONDS = 3;
+const GO_SECONDS = 0.8;
+const IDLE_CONTROLS = { throttle: 0, steer: 0, drift: false };
+
+export function createGame(container, onSpeedChange = () => {}, onRaceChange = () => {}, onPositionChange = () => {}, onPauseChange = () => {}, onCountdownChange = () => {}, onFinish = () => {}) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#8fc9df');
   scene.fog = new THREE.Fog('#8fc9df', 95, 240);
 
-  const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
+  const camera = new THREE.PerspectiveCamera(ATTRACT_FOV, 1, 0.1, 400);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
@@ -37,6 +47,8 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
   scene.add(kart.group);
   kart.group.position.set(0, -0.01, -track.radiusZ);
   kart.group.rotation.y = Math.PI / 2;
+  // No menu o kart do jogador fica escondido; só os rivais correm ao fundo.
+  kart.group.visible = false;
   const race = createRaceProgress(track, kart.group.position);
 
   const rivalSetups = [
@@ -45,6 +57,7 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     { angle: Math.PI * 1.5 + 0.62, laneOffset: -0.25, bodyColor: '#8756ba', accentColor: '#75d2d6', helmetColor: '#d7e9ff', maxSpeed: 18 },
   ];
   const rivals = rivalSetups.map((setup) => createRival(track, setup));
+  const rivalKarts = rivals.map((rival) => rival.kart);
   for (const rival of rivals) scene.add(rival.kart.group);
   onRaceChange(race.snapshot());
 
@@ -55,6 +68,23 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
   const cameraUp = new THREE.Vector3(0, 1, 0);
   const cameraForward = new THREE.Vector3();
   const cameraLookTarget = new THREE.Vector3();
+  // Ponto para onde a câmera olha de fato neste quadro (suavizado nas transições).
+  const cameraAim = new THREE.Vector3();
+  const chasePosition = new THREE.Vector3();
+  const orbitPosition = new THREE.Vector3();
+  const orbitSubject = new THREE.Vector3();
+  const orbitLook = new THREE.Vector3();
+  const cameraSide = new THREE.Vector3();
+  // Quem prefere menos movimento vê a vitrine parada: câmera fixa e rivais na largada.
+  const reducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let orbitTime = 0;
+  let flyIn = 0;
+  let countdown = 0;
+  let goTimer = 0;
+  let lastCountdownLabel = null;
+  let raceTime = 0;
+  let finishReported = false;
+  let resetWasDown = false;
   let lastPlace = 0;
   const activeContacts = new Set();
   let started = false;
@@ -79,7 +109,67 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     cameraForward.set(0, 0, 1).applyAxisAngle(cameraUp, yaw);
     cameraLookTarget.copy(kart.group.position).addScaledVector(cameraForward, 5);
     cameraLookTarget.y += 0.9;
+    cameraAim.copy(cameraLookTarget);
     camera.lookAt(cameraLookTarget);
+  }
+
+  // Executa uma ação que normalmente reposiciona a câmera (reset) mantendo a pose atual,
+  // para que a câmera de vitrine e a de corrida se encontrem por interpolação, sem corte seco.
+  function preserveCamera(action) {
+    const savedPosition = camera.position.clone();
+    const savedAim = cameraAim.clone();
+    action();
+    camera.position.copy(savedPosition);
+    cameraAim.copy(savedAim);
+    camera.lookAt(cameraAim);
+  }
+
+  function easeFov(targetFov, rate, dt) {
+    const diff = targetFov - camera.fov;
+    if (diff === 0) return;
+    camera.fov = Math.abs(diff) < 0.01 ? targetFov : camera.fov + diff * (1 - Math.exp(-rate * dt));
+    camera.updateProjectionMatrix();
+  }
+
+  // Modo vitrine: usa a mesma simulação dos rivais (sem física própria) e uma câmera orbital
+  // que enquadra os karts do lado direito da tela, longe do painel do menu.
+  function updateAttract(dt) {
+    if (!reducedMotion) {
+      orbitTime += dt;
+      for (const rival of rivals) {
+        rival.update(dt, rivalKarts);
+        rival.race.update(rival.kart.group.position, rival.kart.speed);
+        // A vitrine não termina: ao concluir as voltas, o progresso recomeça.
+        if (rival.race.snapshot().finished) rival.race.reset(rival.kart.group.position);
+      }
+    }
+
+    const angle = 0.6 + orbitTime * 0.09;
+    orbitPosition.set(
+      Math.cos(angle) * (track.radiusX + 30),
+      14 + Math.sin(orbitTime * 0.23) * 2.5,
+      Math.sin(angle) * (track.radiusZ + 26),
+    );
+    const ease = 1 - Math.exp(-2.2 * dt);
+    camera.position.lerp(orbitPosition, ease);
+    easeFov(ATTRACT_FOV, 2.2, dt);
+
+    orbitSubject.set(0, 0, 0);
+    for (const rivalKart of rivalKarts) orbitSubject.add(rivalKart.group.position);
+    orbitSubject.multiplyScalar(1 / rivalKarts.length);
+
+    cameraForward.subVectors(orbitSubject, camera.position);
+    cameraForward.y = 0;
+    const distance = cameraForward.length() || 1;
+    cameraForward.divideScalar(distance);
+    // Lado direito da visão; mirar um pouco à esquerda do grupo o empurra para a direita da tela.
+    cameraSide.crossVectors(cameraForward, cameraUp);
+    const halfWidth = distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    const shift = camera.aspect > 1.2 ? halfWidth * 0.26 : 0;
+    orbitLook.copy(orbitSubject).addScaledVector(cameraSide, -shift);
+    orbitLook.y = 1;
+    cameraAim.lerp(orbitLook, ease);
+    camera.lookAt(cameraAim);
   }
 
   function reset() {
@@ -89,6 +179,8 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     kart.lateralSpeed = 0;
     kart.offRoadTime = 0;
     lastPlace = 0;
+    raceTime = 0;
+    finishReported = false;
     activeContacts.clear();
     onRaceChange(race.reset(kart.group.position));
     for (const rival of rivals) {
@@ -103,8 +195,33 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     snapCamera();
   }
 
+  // Reposiciona todos na grade e inicia a contagem; controles e rivais ficam parados até o "GO".
+  function beginRace() {
+    reset();
+    countdown = COUNTDOWN_SECONDS;
+    goTimer = 0;
+    lastCountdownLabel = String(COUNTDOWN_SECONDS);
+    onCountdownChange(lastCountdownLabel);
+  }
+
+  function tickCountdown(dt) {
+    if (countdown > 0) {
+      countdown = Math.max(0, countdown - dt);
+      if (countdown === 0) goTimer = GO_SECONDS;
+    } else {
+      goTimer = Math.max(0, goTimer - dt);
+    }
+    const label = countdown > 0 ? String(Math.ceil(countdown)) : goTimer > 0 ? 'GO' : null;
+    if (label !== lastCountdownLabel) {
+      lastCountdownLabel = label;
+      onCountdownChange(label);
+    }
+  }
+
   function setPaused(value) {
     if (!started || paused === value) return;
+    // Depois da chegada o resultado já está na tela; não há o que pausar.
+    if (finishReported && value) return;
     paused = value;
     onPauseChange({ started, paused, mode: currentMode });
   }
@@ -113,7 +230,9 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     if (mode !== 'solo') return false;
     currentMode = mode;
     started = true;
-    reset();
+    preserveCamera(beginRace);
+    kart.group.visible = true;
+    flyIn = reducedMotion ? 0 : FLY_IN_SECONDS;
     paused = false;
     onPauseChange({ started, paused, mode: currentMode });
     return true;
@@ -123,13 +242,21 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     started = false;
     paused = true;
     currentMode = null;
-    reset();
+    flyIn = 0;
+    countdown = 0;
+    goTimer = 0;
+    if (lastCountdownLabel !== null) {
+      lastCountdownLabel = null;
+      onCountdownChange(null);
+    }
+    preserveCamera(reset);
+    kart.group.visible = false;
     onPauseChange({ started, paused, mode: null });
   }
 
   function restart() {
     if (!started) return;
-    reset();
+    beginRace();
     setPaused(false);
   }
 
@@ -138,20 +265,28 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     frameId = requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const controls = input.read();
-    if (started && controls.pause && !pauseWasDown) setPaused(!paused);
+    if (started && !finishReported && controls.pause && !pauseWasDown) setPaused(!paused);
     pauseWasDown = controls.pause;
 
+    if (!started) updateAttract(dt);
+
     if (started && !paused) {
-    if (controls.reset) reset();
+    if (controls.reset && !resetWasDown) beginRace();
+    resetWasDown = controls.reset;
+    if (countdown > 0 || goTimer > 0) tickCountdown(dt);
+    const racing = countdown === 0;
     if (race.snapshot().finished) kart.speed = 0;
-    else updateKart(kart, controls, dt, track);
+    else updateKart(kart, racing ? controls : IDLE_CONTROLS, dt, track);
+    if (racing && !race.snapshot().finished) raceTime += dt;
     if (kart.recovered) {
       kart.recovered = false;
       onRaceChange(race.reset(kart.group.position));
     }
     const allKarts = [kart, ...rivals.map((rival) => rival.kart)];
-    for (const rival of rivals) {
-      rival.update(dt, allKarts);
+    if (racing) {
+      for (const rival of rivals) {
+        rival.update(dt, allKarts);
+      }
     }
 
     const contactsThisFrame = new Set();
@@ -189,6 +324,13 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     if (raceUpdate.changed) onRaceChange(raceUpdate);
     for (const rival of rivals) rival.race.update(rival.kart.group.position, rival.kart.speed);
 
+    if (race.snapshot().finished && !finishReported) {
+      finishReported = true;
+      // Quem já cruzou a linha antes do jogador ficou à frente; os demais ainda estão em prova.
+      const finishedAhead = rivals.filter((rival) => rival.race.snapshot().finished).length;
+      onFinish({ place: finishedAhead + 1, total: rivals.length + 1, time: raceTime, laps: race.snapshot().totalLaps });
+    }
+
     const competitors = [
       { progress: race.snapshot().progressAngle },
       ...rivals.map((rival) => ({ progress: rival.race.snapshot().progressAngle })),
@@ -201,12 +343,21 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
     }
 
     target.copy(kart.group.position);
-    const desiredPosition = cameraOffset.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), kart.group.rotation.y).add(target);
-    camera.position.lerp(desiredPosition, 1 - Math.exp(-4.5 * dt));
+    chasePosition.copy(cameraOffset).applyAxisAngle(cameraUp, kart.group.rotation.y).add(target);
+    camera.position.lerp(chasePosition, 1 - Math.exp(-4.5 * dt));
     cameraForward.set(0, 0, 1).applyAxisAngle(cameraUp, kart.group.rotation.y);
     cameraLookTarget.copy(target).addScaledVector(cameraForward, 5);
     cameraLookTarget.y += 0.9;
-    camera.lookAt(cameraLookTarget);
+    easeFov(GAME_FOV, 3, dt);
+    if (flyIn > 0) {
+      // Voo vindo da vitrine: o ponto de mira também é suavizado para não haver corte.
+      flyIn = Math.max(0, flyIn - dt);
+      cameraAim.lerp(cameraLookTarget, 1 - Math.exp(-5 * dt));
+      camera.lookAt(cameraAim);
+    } else {
+      cameraAim.copy(cameraLookTarget);
+      camera.lookAt(cameraLookTarget);
+    }
     onSpeedChange(kart.speed);
     }
     renderer.render(scene, camera);

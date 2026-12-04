@@ -71,16 +71,16 @@ Compatibilidade com qualquer TV, celular ou navegador não é garantida de iníc
 - Testes nos celulares e tela de destino selecionados.
 - Otimização com base em medições; apresentação e conteúdo adicionais depois.
 
-### Apresentação e interface (em paralelo aos marcos)
+### Roteiro de ciclos (ordem de prioridade)
 
-Por decisão explícita de escopo, a apresentação (menus, HUD e animação) avança em ciclos curtos ao lado dos marcos acima, sem substituí-los. Ordem acordada, um item por ciclo:
+**Meta imediata acordada:** um jogo funcional, com pelo menos um modo completo e conectividade com o celular. Os ciclos seguem esta ordem, um por vez; a apresentação (animação, cenário) entra depois do que torna o jogo jogável.
 
-1. Fundo vivo do menu (modo vitrine com rivais correndo e câmera orbital), voo da câmera até a largada e transições entre telas, pausa e HUD — **implementado, aguardando verificação manual no navegador**.
-2. Contagem regressiva 3‑2‑1‑GO e tela de resultado (posição final, tempo, correr de novo, menu) — pendente.
-3. Navegação do menu por comandos abstratos (teclado agora, celular depois), foco visível e legibilidade para TV — pendente.
-4. Animação do kart: rodas, inclinação da carroceria e campo de visão conforme a velocidade — pendente.
-5. Partículas (poeira, fumaça de derrapagem), meios-fios, linha de largada em xadrez e céu — pendente.
-6. Minimapa e destaque de mudança de posição e de volta — pendente.
+1. Fundo vivo do menu (modo vitrine com rivais correndo e câmera orbital), voo da câmera até a largada e transições entre telas, pausa e HUD — **implementado; menu, largada, pausa e retorno ao menu conferidos no navegador; movimento reduzido ainda pendente**.
+2. Modo solo completo: contagem regressiva 3‑2‑1‑GO com controles travados, cronômetro e tela de resultado (posição, tempo, correr de novo, menu) — **implementado; build e smoke test de inicialização, contagem, aceleração após a largada, reinício, pausa e retorno ao menu passaram; completar três voltas e validar a tela de resultado ainda está pendente**.
+3. Conexão com o celular: servidor local que entrega o jogo, sala com código de pareamento, página de controle com toque (direção, acelerar, frear, derrapar), comandos validados e reconexão — **próximo ciclo**.
+4. Menu operado por comandos abstratos (teclado e celular), foco visível e legibilidade para TV — pendente.
+5. Multiplayer local: segundo kart (celular P2), colisões entre jogadores e tela dividida; modos P1 + P2 + CPU e duelo — pendente.
+6. Polimento: animação do kart (rodas, inclinação, campo de visão por velocidade), partículas, meios-fios, linha de largada, céu, minimapa e destaque de posição/volta — pendente.
 
 Itens, garagem, personagens selecionáveis, skins, desbloqueios, várias pistas e jogo pela internet ficam fora do escopo inicial. Só entram após a corrida básica estar estável e por decisão explícita de escopo.
 
@@ -194,6 +194,6 @@ Estas escolhas podem ser feitas quando forem necessárias ao próximo marco, sem
 
 ## 12. Próximo passo
 
-O projeto já tem uma aplicação Vite/Three.js com pista oval, kart com piloto provisório, câmera, HUD, lógica para três voltas com checkpoints, controles arcade com derrapagem e recuperação, e três rivais CPU que seguem a pista, freiam nas curvas e tentam trocar de faixa diante de tráfego. Há colisões arcade leves e a HUD mostra a posição do jogador. O menu agora tem fundo vivo: os rivais correm atrás dele, a câmera orbita a pista e, ao iniciar, voa até a perseguição; as telas, a pausa e o HUD entram com animação. O vídeo de referência orienta o enquadramento de perseguição, a presença de rivais e a leitura da posição; os modelos e a pista continuam provisórios e próprios do CARRUSH.
+O projeto já tem uma aplicação Vite/Three.js com pista oval, kart com piloto provisório, câmera, HUD, lógica para três voltas com checkpoints, controles arcade com derrapagem e recuperação, e três rivais CPU que seguem a pista, freiam nas curvas e tentam trocar de faixa diante de tráfego. Há colisões arcade leves e a HUD mostra a posição do jogador. O menu agora tem fundo vivo: os rivais correm atrás dele, a câmera orbita a pista e, ao iniciar, voa até a perseguição; as telas, a pausa e o HUD entram com animação. A largada tem contagem 3‑2‑1‑GO e a chegada abre um resultado com posição e tempo. O vídeo de referência orienta o enquadramento de perseguição, a presença de rivais e a leitura da posição; os modelos e a pista continuam provisórios e próprios do CARRUSH.
 
-O fundo vivo e as transições precisam ser verificados no navegador (menu, iniciar, pausar, voltar ao menu, com e sem movimento reduzido) antes de seguir. O próximo ciclo de apresentação é a contagem regressiva e a tela de resultado (seção 4). Antes de considerar a corrida validada, ainda é preciso completar partidas manuais e ajustar checkpoints, classificação, recuperação, ultrapassagens e colisões. Em seguida, controles móveis, com o celular como entrada principal, e acabamento seguem para marcos posteriores.
+O build de produção passou. O Vite emitiu um aviso de desempenho: o JavaScript final tem cerca de 500,44 kB minificado; não impede a compilação, mas deve ser reavaliado ao medir os aparelhos-alvo. No navegador, foram conferidos a abertura do menu, seleção de modo e função, largada com contagem, controles bloqueados durante a contagem, aceleração após a largada, reinício, pausa e retorno ao menu. Ainda falta concluir uma partida de três voltas e conferir posição, tempo, botão de nova corrida e retorno ao menu na tela de resultado; também falta testar o fluxo com movimento reduzido. O próximo ciclo planejado é a conexão com o celular (seção 4, item 3): servidor local, pareamento e controle por toque alimentando a mesma interface de comandos do teclado. A corrida ainda precisa de partidas manuais completas para validar checkpoints, classificação, recuperação, ultrapassagens e colisões.

@@ -1,0 +1,42 @@
+/*
+  Fluxo da corrida: contagem regressiva e resultado. Importado depois de menu-motion.css.
+  O painel de resultado reutiliza .pause-overlay e .pause-panel (style.css), então herda a
+  animação de entrada definida em menu-motion.css.
+*/
+
+@keyframes countdown-pop {
+  0% { opacity: 0; transform: scale(1.8); }
+  22% { opacity: 1; transform: scale(1); }
+  72% { opacity: 1; transform: scale(.96); }
+  100% { opacity: 0; transform: scale(.8); }
+}
+
+.countdown { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.countdown span {
+  color: #fff;
+  font-size: clamp(96px, 18vw, 220px);
+  font-weight: 1000;
+  letter-spacing: -.04em;
+  line-height: 1;
+  text-shadow: 0 6px 0 rgba(10, 60, 80, .35), 0 10px 40px rgba(0, 0, 0, .4);
+}
+.countdown.is-go span { color: #ffe25b; }
+.countdown.is-pop span { animation: countdown-pop .9s cubic-bezier(.2, .9, .2, 1) both; }
+
+/* Resultado */
+.results-panel h2 { display: flex; align-items: baseline; gap: 10px; }
+.results-place { color: #d9a400; font-size: 1.35em; }
+.results-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.results-stats div {
+  padding: 10px 12px;
+  border: 1px solid rgba(71, 137, 149, .2);
+  border-radius: 4px 12px 4px 12px;
+  background: rgba(255, 255, 255, .8);
+}
+.results-stats dt { color: #238398; font-size: 9px; font-weight: 1000; letter-spacing: .16em; }
+.results-stats dd { margin: 4px 0 0; color: #153945; font-size: 22px; font-weight: 1000; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sem animação o número fica fixo; o elemento some quando a contagem termina. */
+  .countdown.is-pop span { animation: none; }
+}

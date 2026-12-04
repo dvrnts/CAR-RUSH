@@ -23,10 +23,11 @@
         <div class="position-display"><span>POSIÇÃO</span><strong id="position-label">4º</strong></div>
         <div class="race-status"><span class="status-dot"></span><span id="gate-label">0 / 3 PONTOS</span></div>
         <button id="pause-button" class="pause-button" type="button" aria-label="Pausar jogo"><span></span><span></span></button>
-        <div id="race-message" class="finish-message" role="status" hidden>CORRIDA CONCLUÍDA<br><small>Pressione R para correr novamente</small></div>
         <div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>DIRIGIR</span><kbd>SPACE</kbd><span>DERRAPAR</span><kbd>R</kbd><span>REINICIAR</span></div>
       </div>
       <div id="mount" aria-label="Cena 3D do protótipo de corrida"></div>
+
+      <div id="countdown" class="countdown" role="status" aria-live="assertive" hidden><span id="countdown-label"></span></div>
 
       <main id="main-menu" class="menu-screen">
         <div class="menu-panel">
@@ -92,6 +93,19 @@
           <button id="resume-button" class="pause-action pause-primary" type="button">Continuar <span>›</span></button>
           <button id="restart-button" class="pause-action" type="button">Reiniciar corrida <span>↻</span></button>
           <button id="menu-button" class="pause-action" type="button">Voltar ao menu <span>⌂</span></button>
+        </section>
+      </div>
+
+      <div id="results-menu" class="pause-overlay" hidden>
+        <section class="pause-panel results-panel" role="dialog" aria-modal="true" aria-labelledby="results-title">
+          <div class="pause-mark">★</div><span class="pause-kicker">CORRIDA CONCLUÍDA</span>
+          <h2 id="results-title"><span id="results-place" class="results-place">1º</span> lugar</h2>
+          <dl class="results-stats">
+            <div><dt>TEMPO</dt><dd id="results-time">0:00.00</dd></div>
+            <div><dt>VOLTAS</dt><dd id="results-laps">3</dd></div>
+          </dl>
+          <button id="results-again" class="pause-action pause-primary" type="button">Correr de novo <span>↻</span></button>
+          <button id="results-menu-button" class="pause-action" type="button">Voltar ao menu <span>⌂</span></button>
         </section>
       </div>
     </div>
