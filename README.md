@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-Abra o endereço local indicado pelo Vite. Controles: **W** acelera, **S** freia, **A** vira à esquerda, **D** vira à direita; **Espaço** inicia a derrapagem e as setas também funcionam. **R** volta à largada.
+Abra o endereço local indicado pelo Vite. Controles: **W** acelera, **S** freia, **A** vira à esquerda, **D** vira à direita; **Espaço** inicia a derrapagem e as setas também funcionam. **R** volta à largada. **Esc** ou **P** pausam.
 
 ## Gerar a versão de produção
 
@@ -29,7 +29,8 @@ npm run preview
 - Três rivais CPU seguem a pista, ajustam velocidade nas curvas, tentam trocar de faixa para ultrapassar e aparecem na classificação. Há colisões arcade leves entre karts.
 - Corrida básica: três voltas, três checkpoints por volta, linha de chegada e reinício da corrida.
 - Física arcade provisória: aceleração, frenagem progressiva, derrapagem com Espaço, perda de aderência fora da pista e recuperação automática ao se afastar demais.
-- Ainda não há multiplayer ou controle por celular. A CPU e as colisões precisam de mais ajustes durante corridas completas.
+- Menu com fundo vivo: enquanto o menu está aberto, os rivais correm sozinhos e a câmera orbita a pista. Ao iniciar, a câmera voa até a perseguição. As telas do menu, a pausa e o HUD entram com animação; `prefers-reduced-motion` deixa a vitrine parada e quase elimina as animações.
+- A intenção é usar o celular como controle; o teclado é a entrada provisória de desenvolvimento. Ainda não há multiplayer nem controle por celular. A CPU e as colisões precisam de mais ajustes durante corridas completas.
 - A cena usa formas provisórias; a física é implementada no cliente e ainda não usa Rapier.
 
 Consulte [ORIENTACAO_E_NORMAS.md](./ORIENTACAO_E_NORMAS.md) para escopo, decisões e próximos marcos.

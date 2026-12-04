@@ -12,6 +12,8 @@ O objetivo de longo prazo é jogar em um computador ligado a uma TV, com até do
 
 Compatibilidade com qualquer TV, celular ou navegador não é garantida de início. A versão inicial será validada em um computador e navegador definidos durante o desenvolvimento; outros aparelhos entram na matriz de testes depois.
 
+**Controle principal pretendido: o celular.** O teclado é a entrada provisória de desenvolvimento e continua como alternativa. Por isso, tudo o que o jogador faz deve existir como comando abstrato: na corrida, dirigir, acelerar, frear, derrapar e pausar; nos menus, subir, descer, confirmar e voltar. Teclado, toque e, mais tarde, mensagens vindas do celular alimentam a mesma interface de comandos. A tela do computador ou da TV (Display) mostra o jogo e o menu; o celular conduz os dois.
+
 ## 3. Viabilidade e decisões recomendadas
 
 | Recurso | Viabilidade | Orientação |
@@ -69,6 +71,17 @@ Compatibilidade com qualquer TV, celular ou navegador não é garantida de iníc
 - Testes nos celulares e tela de destino selecionados.
 - Otimização com base em medições; apresentação e conteúdo adicionais depois.
 
+### Apresentação e interface (em paralelo aos marcos)
+
+Por decisão explícita de escopo, a apresentação (menus, HUD e animação) avança em ciclos curtos ao lado dos marcos acima, sem substituí-los. Ordem acordada, um item por ciclo:
+
+1. Fundo vivo do menu (modo vitrine com rivais correndo e câmera orbital), voo da câmera até a largada e transições entre telas, pausa e HUD — **implementado, aguardando verificação manual no navegador**.
+2. Contagem regressiva 3‑2‑1‑GO e tela de resultado (posição final, tempo, correr de novo, menu) — pendente.
+3. Navegação do menu por comandos abstratos (teclado agora, celular depois), foco visível e legibilidade para TV — pendente.
+4. Animação do kart: rodas, inclinação da carroceria e campo de visão conforme a velocidade — pendente.
+5. Partículas (poeira, fumaça de derrapagem), meios-fios, linha de largada em xadrez e céu — pendente.
+6. Minimapa e destaque de mudança de posição e de volta — pendente.
+
 Itens, garagem, personagens selecionáveis, skins, desbloqueios, várias pistas e jogo pela internet ficam fora do escopo inicial. Só entram após a corrida básica estar estável e por decisão explícita de escopo.
 
 ## 5. Arquitetura e responsabilidades
@@ -112,12 +125,25 @@ Criar apenas os arquivos necessários à etapa em andamento. Não concentrar tod
 2. **Mudança delimitada:** antes de editar, declarar o comportamento esperado e os arquivos que provavelmente serão afetados. Evitar reescrever partes não relacionadas.
 3. **Código legível:** nomes claros, funções focadas e comentários para decisões não óbvias. Evitar abstrações e dependências sem necessidade demonstrada.
 4. **Configuração reproduzível:** registrar comandos de instalação e execução no README quando ele for criado; declarar dependências no manifesto do projeto e não depender de instalações globais não documentadas.
-5. **Entradas explícitas:** normalizar controles em comandos comuns (direção, aceleração, freio). Teclado, toque e giroscópio devem alimentar essa interface comum.
+5. **Entradas explícitas:** normalizar controles em comandos comuns (direção, aceleração, freio). Teclado, toque e giroscópio devem alimentar essa interface comum. O mesmo vale para a navegação dos menus (subir, descer, confirmar, voltar), para que o celular possa operá-los sem tratamento especial.
 6. **Tempo da simulação:** limitar o efeito de pausas longas no navegador; separar atualização da física da renderização quando necessário. Evitar que velocidade do kart dependa apenas dos quadros por segundo.
 7. **Rede resiliente:** definir mensagens pequenas e tipadas, limitar valores de entrada, mostrar conexão e permitir reconectar ou reassumir um lugar. Não confiar em mensagens arbitrárias recebidas do dispositivo.
 8. **Permissões e alternativas:** explicar a calibração e a permissão do sensor na interface. Se sensor ou HTTPS não estiverem disponíveis, permitir dirigir por toque/teclado.
 9. **Desempenho medido:** primeiro garantir jogabilidade. Medir quadros por segundo e latência nos dispositivos-alvo antes de otimizações prematuras.
 10. **Documentação viva:** manter este documento e o README alinhados com o que realmente funciona. Marcar itens como concluídos apenas depois de experimentar o fluxo correspondente.
+
+### Normas de interface e animação
+
+Valem para menus, HUD e câmera. Foram definidas com a tela de destino (TV) e o celular como controle em mente.
+
+1. **Legível a distância:** texto secundário com pelo menos 14 px e informações essenciais (volta, posição, velocidade) maiores. Validar a leitura a cerca de 3 metros antes de dar uma tela por pronta.
+2. **Sem internet:** fontes, ícones e imagens ficam no pacote do projeto. Não usar CDN de fontes nem de scripts.
+3. **Animação barata:** animar apenas `transform` e `opacity`. Entradas em CSS com `:not([hidden])`; saídas por classe e temporizador curto. Em elementos que também usam `transform` no `:hover`, usar `animation-fill-mode: backwards`, nunca `forwards`.
+4. **Movimento reduzido:** toda animação nova respeita `prefers-reduced-motion`, inclusive a câmera e a vitrine do menu.
+5. **Transições canceláveis:** voltar ao menu ou reiniciar limpa temporizadores e classes de transição; nenhuma animação pode deixar o estado antigo da corrida na tela.
+6. **Vitrine sem física própria:** o fundo animado do menu usa a mesma simulação e a mesma CPU da corrida; se o desempenho cair, a vitrine pode ser desligada sem afetar a corrida.
+7. **HUD econômico:** atualizar o DOM só quando o valor mudar. Não usar `aria-live` no contêiner do HUD (a velocidade seria narrada sem parar); reservar para mensagens pontuais.
+8. **Foco e teclado visíveis:** todo controle interativo precisa de `:focus-visible` claro e de um caminho por comandos de navegação, não só por mouse.
 
 ## 8. Ciclo de desenvolvimento assistido por IA
 
@@ -146,9 +172,10 @@ Verificações apropriadas incluem uma partida manual, casos de borda específic
 
 | Risco | Resposta prática |
 |---|---|
-| Escopo crescer antes de existir uma corrida | Preservar os marcos e adiar conteúdo cosmético e itens. |
+| Escopo crescer antes de existir uma corrida | Preservar os marcos e adiar conteúdo cosmético e itens. O polimento de interface segue a ordem da seção 4, um item por ciclo, sem adiantar multiplayer ou celular. |
 | Física ficar difícil de ajustar | Começar com parâmetros simples e observáveis; integrar Rapier apenas quando trouxer benefício claro. |
 | Queda de desempenho com duas câmeras | Manter uma simulação; limitar resolução/efeitos e medir em tela dividida. |
+| Animações e vitrine pesarem na TV ou no celular | Preferir `transform` e `opacity`, medir quadros por segundo e poder desligar a vitrine do menu. Respeitar `prefers-reduced-motion`. |
 | Navegador bloquear sensor | Validar modelo de aparelho e permissões cedo; fornecer controles de toque e teclado. |
 | Celular não alcançar o servidor | Confirmar que ambos estão na mesma rede, testar o endereço local e considerar isolamento de clientes/roteador e firewall. |
 | Certificado HTTPS local causar atrito | Tratar como tarefa de integração própria e documentar o procedimento compatível com os aparelhos de teste. |
@@ -163,9 +190,10 @@ Estas escolhas podem ser feitas quando forem necessárias ao próximo marco, sem
 - Modelos de celulares e navegadores para testes de giroscópio.
 - Se Rapier será necessário depois dos primeiros testes de movimento e colisão.
 - Método de HTTPS local mais simples e confiável para os dispositivos escolhidos.
+- Como o celular opera o menu do Display (mesmo canal dos controles, com comandos de navegação) e se ele também escolhe o modo de jogo.
 
 ## 12. Próximo passo
 
-O projeto já tem uma aplicação Vite/Three.js com pista oval, kart com piloto provisório, câmera, HUD, lógica para três voltas com checkpoints, controles arcade com derrapagem e recuperação, e três rivais CPU que seguem a pista, freiam nas curvas e tentam trocar de faixa diante de tráfego. Há colisões arcade leves e a HUD mostra a posição do jogador. O vídeo de referência orienta o enquadramento de perseguição, a presença de rivais e a leitura da posição; os modelos e a pista continuam provisórios e próprios do CARRUSH.
+O projeto já tem uma aplicação Vite/Three.js com pista oval, kart com piloto provisório, câmera, HUD, lógica para três voltas com checkpoints, controles arcade com derrapagem e recuperação, e três rivais CPU que seguem a pista, freiam nas curvas e tentam trocar de faixa diante de tráfego. Há colisões arcade leves e a HUD mostra a posição do jogador. O menu agora tem fundo vivo: os rivais correm atrás dele, a câmera orbita a pista e, ao iniciar, voa até a perseguição; as telas, a pausa e o HUD entram com animação. O vídeo de referência orienta o enquadramento de perseguição, a presença de rivais e a leitura da posição; os modelos e a pista continuam provisórios e próprios do CARRUSH.
 
-Antes de considerar a corrida validada, ainda é preciso completar partidas manuais e ajustar checkpoints, classificação, recuperação, ultrapassagens e colisões. Em seguida, controles móveis e acabamento seguem para marcos posteriores.
+O fundo vivo e as transições precisam ser verificados no navegador (menu, iniciar, pausar, voltar ao menu, com e sem movimento reduzido) antes de seguir. O próximo ciclo de apresentação é a contagem regressiva e a tela de resultado (seção 4). Antes de considerar a corrida validada, ainda é preciso completar partidas manuais e ajustar checkpoints, classificação, recuperação, ultrapassagens e colisões. Em seguida, controles móveis, com o celular como entrada principal, e acabamento seguem para marcos posteriores.
