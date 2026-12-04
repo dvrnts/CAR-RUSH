@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07121c" />
+    <title>CARRUSH — Protótipo 0.1</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="game-hud" class="hud-overlay" aria-live="polite" hidden>
+        <div class="lap-display">
+          <svg class="hud-icon flag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m1 1h12l-3.5 4L18 13H6" /></svg>
+          <div class="lap-copy"><span>VOLTA</span><strong id="lap-label">1 <small>/ 3</small></strong></div>
+          <div class="lap-progress"><i id="race-progress"></i></div>
+        </div>
+
+        <div class="speed-display" aria-label="Velocidade atual">
+          <svg class="hud-icon speed-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18a9 9 0 1 1 15 0M12 13l5-5M7 18h10" /></svg>
+          <strong id="speed">000</strong><span>km/h</span>
+        </div>
+
+        <div class="position-display"><span>POSIÇÃO</span><strong id="position-label">4º</strong></div>
+        <div class="race-status"><span class="status-dot"></span><span id="gate-label">0 / 3 PONTOS</span></div>
+        <button id="pause-button" class="pause-button" type="button" aria-label="Pausar jogo"><span></span><span></span></button>
+        <div id="race-message" class="finish-message" role="status" hidden>CORRIDA CONCLUÍDA<br><small>Pressione R para correr novamente</small></div>
+        <div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>DIRIGIR</span><kbd>SPACE</kbd><span>DERRAPAR</span><kbd>R</kbd><span>REINICIAR</span></div>
+      </div>
+      <div id="mount" aria-label="Cena 3D do protótipo de corrida"></div>
+
+      <main id="main-menu" class="menu-screen">
+        <div class="menu-panel">
+          <header class="menu-brand">
+            <span class="menu-logo">C</span>
+            <div><strong>CARRUSH</strong><small>CORRIDA LOCAL</small></div>
+          </header>
+
+          <section id="mode-step" class="menu-step">
+            <div class="menu-heading"><span>PRONTO PARA CORRER?</span><h1>Escolha seu modo</h1></div>
+            <div class="mode-list">
+              <button class="mode-option is-featured" type="button" data-mode="solo">
+                <span class="mode-icon">01</span><span class="mode-copy"><strong>Corrida contra CPU</strong><small>1 jogador + 3 rivais</small></span><span class="mode-arrow">›</span>
+              </button>
+              <button class="mode-option" type="button" data-mode="duo-cpu">
+                <span class="mode-icon">02</span><span class="mode-copy"><strong>P1 + P2 + CPU</strong><small>Multiplayer local</small></span><span class="mode-arrow">›</span>
+              </button>
+              <button class="mode-option" type="button" data-mode="duel">
+                <span class="mode-icon">03</span><span class="mode-copy"><strong>Duelo P1 vs P2</strong><small>Corrida frente a frente</small></span><span class="mode-arrow">›</span>
+              </button>
+            </div>
+            <div class="menu-footer"><span class="footer-dot"></span>PROTÓTIPO LOCAL <span>•</span> TECLADO</div>
+          </section>
+
+          <section id="role-step" class="menu-step" hidden>
+            <button class="text-back" type="button" data-back="mode">‹ <span>MODOS</span></button>
+            <div class="menu-heading"><span id="chosen-mode-label">CORRIDA CONTRA CPU</span><h1>Onde vai jogar?</h1><p>Escolha a função deste aparelho.</p></div>
+            <div class="role-list">
+              <button class="role-option role-display" type="button" data-role="display">
+                <span class="role-icon display-icon">▣</span><span><strong>Usar como Display</strong><small>Mostra a corrida nesta tela</small></span><span class="mode-arrow">›</span>
+              </button>
+              <button class="role-option" type="button" data-role="controller">
+                <span class="role-icon controller-icon">⌘</span><span><strong>Usar como Controle</strong><small>Jogar com um celular</small></span><span class="mode-arrow">›</span>
+              </button>
+            </div>
+            <p class="menu-note">O controle por Wi-Fi será ativado na etapa de conexão local.</p>
+          </section>
+
+          <section id="info-step" class="menu-step" hidden>
+            <button class="text-back" type="button" data-back="role">‹ <span>VOLTAR</span></button>
+            <div class="info-mark">EM PREPARAÇÃO</div>
+            <div class="menu-heading"><span id="info-mode-label">MULTIPLAYER LOCAL</span><h1 id="info-title">Este modo vem a seguir</h1><p id="info-copy">A seleção já está pronta. A tela dividida e os dois controles ainda estão sendo implementados.</p></div>
+            <button class="primary-action" type="button" data-back="mode">Voltar aos modos <span>›</span></button>
+          </section>
+
+          <section id="controller-step" class="menu-step" hidden>
+            <button class="text-back" type="button" data-back="role">‹ <span>VOLTAR</span></button>
+            <div class="menu-heading"><span>APARELHO CONTROLADOR</span><h1>Conecte ao Display</h1><p>O pareamento pelo Wi-Fi local entra na próxima etapa.</p></div>
+            <div class="controller-preview" aria-hidden="true">
+              <div class="dpad"><span>▲</span><div><span>◀</span><span class="dpad-center"></span><span>▶</span></div><span>▼</span></div>
+              <div class="controller-buttons"><span class="button-brake">FREIO</span><span class="button-gas">ACELERAR</span></div>
+            </div>
+            <p class="menu-note">Por enquanto, use o teclado no Display para dirigir.</p>
+          </section>
+        </div>
+
+        <div class="menu-world-copy"><span>PISTA DE TESTE</span><strong>Uma corrida.<br>Quatro karts.</strong></div>
+      </main>
+
+      <div id="pause-menu" class="pause-overlay" hidden>
+        <section class="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <div class="pause-mark">Ⅱ</div><span class="pause-kicker">CARRUSH</span><h2 id="pause-title">Pausa</h2>
+          <button id="resume-button" class="pause-action pause-primary" type="button">Continuar <span>›</span></button>
+          <button id="restart-button" class="pause-action" type="button">Reiniciar corrida <span>↻</span></button>
+          <button id="menu-button" class="pause-action" type="button">Voltar ao menu <span>⌂</span></button>
+        </section>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
