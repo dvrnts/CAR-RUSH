@@ -1,7 +1,13 @@
 import './style.css';
 import '../menu-motion.css';
 import '../race-flow.css';
+import './ui/link-panel.css';
 import { createGame } from './game/Game.js';
+import { createDisplayLink } from './net/displayLink.js';
+import { loadControllerUrl } from './net/lanInfo.js';
+import { createLinkPanel } from './ui/linkPanel.js';
+import { createRemoteInput } from './input/remote.js';
+import { createMenuNav } from './ui/menuNav.js';
 
 const mount = document.querySelector('#mount');
 const gameHud = document.querySelector('#game-hud');
@@ -40,6 +46,8 @@ const modeDetails = {
 };
 
 let selectedMode = 'solo';
+let screenState = 'menu';
+let displayLink = null;
 // Duração da animação de saída do menu (deve acompanhar .menu-screen.is-leaving no CSS).
 const MENU_LEAVE_MS = 450;
 let menuLeaveTimer = 0;
@@ -50,6 +58,13 @@ let resultsTimer = 0;
 // A entrada animada de cada tela é feita em CSS (:not([hidden])); aqui só alternamos o atributo.
 function showStep(stepId) {
   for (const step of menuSteps) step.hidden = step.id !== stepId;
+  setScreenState('menu');
+  menuNav?.focusFirst();
+}
+
+function setScreenState(state) {
+  screenState = state;
+  displayLink?.setState(state);
 }
 
 // Some com o menu com uma saída curta enquanto a câmera já voa para a largada.
@@ -67,6 +82,7 @@ function showMenu() {
   mainMenu.classList.remove('is-leaving');
   mainMenu.hidden = false;
   showStep('mode-step');
+  menuNav?.focusFirst();
 }
 
 function updateRaceHud(race) {
@@ -91,13 +107,16 @@ function showResults(result) {
     resultsTime.textContent = formatRaceTime(result.time);
     resultsLaps.textContent = String(result.laps);
     resultsMenu.hidden = false;
-    document.querySelector('#results-again').focus();
+    setScreenState('results');
+    menuNav?.focusFirst();
   }, RESULTS_DELAY_MS);
 }
 
 function hideResults() {
   clearTimeout(resultsTimer);
+  const wasShowingResults = !resultsMenu.hidden;
   resultsMenu.hidden = true;
+  if (wasShowingResults && screenState === 'results') setScreenState('race');
 }
 
 // Reinicia a animação do número a cada mudança (remove, força o layout e readiciona a classe).
@@ -118,9 +137,11 @@ function showCountdown(label) {
 function updatePauseUi(state) {
   gameHud.hidden = !state.started;
   pauseMenu.hidden = !state.started || !state.paused;
-  if (state.started && state.paused) document.querySelector('#resume-button').focus();
+  setScreenState(state.started ? (state.paused ? 'pause' : 'race') : 'menu');
+  if (state.started && state.paused) menuNav?.focusFirst();
 }
 
+const remoteInput = createRemoteInput();
 const game = createGame(
   mount,
   (speed) => {
@@ -133,7 +154,19 @@ const game = createGame(
   updatePauseUi,
   showCountdown,
   showResults,
+  remoteInput,
 );
+
+const menuNav = createMenuNav({
+  mainMenu,
+  pauseMenu,
+  resultsMenu,
+  onPause: () => game.togglePause(),
+  onHome: () => {
+    if (screenState === 'menu') showStep('mode-step');
+    else backToMenu();
+  },
+});
 
 document.querySelectorAll('.mode-option').forEach((button) => {
   button.addEventListener('click', () => {
@@ -183,5 +216,23 @@ function backToMenu() {
 document.querySelector('#menu-button').addEventListener('click', backToMenu);
 document.querySelector('#results-menu-button').addEventListener('click', backToMenu);
 document.querySelector('#results-again').addEventListener('click', () => game.restart());
+menuNav.focusFirst();
 
-window.addEventListener('pagehide', () => game.dispose(), { once: true });
+// Pareamento do celular: o servidor local dá um código de 2 dígitos a este Display.
+const linkPanel = createLinkPanel(document.querySelector('#link-panel'));
+displayLink = createDisplayLink({
+  onStatus: linkPanel.setStatus,
+  onRoom: linkPanel.setCode,
+  onController: linkPanel.setController,
+  onSignal: linkPanel.signal,
+  onInput: remoteInput.set,
+  onNav: ({ cmd }) => menuNav.handle(cmd),
+});
+displayLink.setState(screenState);
+loadControllerUrl().then(linkPanel.setUrl);
+
+window.addEventListener('pagehide', () => {
+  game.dispose();
+  menuNav.dispose();
+  displayLink.dispose();
+}, { once: true });

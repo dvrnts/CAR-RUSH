@@ -63,7 +63,7 @@
                 <span class="role-icon controller-icon">⌘</span><span><strong>Usar como Controle</strong><small>Jogar com um celular</small></span><span class="mode-arrow">›</span>
               </button>
             </div>
-            <p class="menu-note">O controle por Wi-Fi será ativado na etapa de conexão local.</p>
+            <p class="menu-note">O celular pareia pelo código no canto da tela e navega pelos menus. A direção por sensores vem na próxima etapa.</p>
           </section>
 
           <section id="info-step" class="menu-step" hidden>
@@ -75,16 +75,24 @@
 
           <section id="controller-step" class="menu-step" hidden>
             <button class="text-back" type="button" data-back="role">‹ <span>VOLTAR</span></button>
-            <div class="menu-heading"><span>APARELHO CONTROLADOR</span><h1>Conecte ao Display</h1><p>O pareamento pelo Wi-Fi local entra na próxima etapa.</p></div>
+            <div class="menu-heading"><span>APARELHO CONTROLADOR</span><h1>Conecte ao Display</h1><p>O código e o endereço do controle ficam no canto da tela do jogo. No celular, abra o endereço e digite o código.</p></div>
             <div class="controller-preview" aria-hidden="true">
               <div class="dpad"><span>▲</span><div><span>◀</span><span class="dpad-center"></span><span>▶</span></div><span>▼</span></div>
               <div class="controller-buttons"><span class="button-brake">FREIO</span><span class="button-gas">ACELERAR</span></div>
             </div>
-            <p class="menu-note">Por enquanto, use o teclado no Display para dirigir.</p>
+            <p class="menu-note">Depois de parear, os botões do celular navegam os menus e controlam a corrida.</p>
           </section>
         </div>
 
         <div class="menu-world-copy"><span>PISTA DE TESTE</span><strong>Uma corrida.<br>Quatro karts.</strong></div>
+
+        <aside id="link-panel" class="link-panel" data-state="connecting" aria-label="Pareamento do controle por celular">
+          <span class="link-label">CONTROLE POR CELULAR</span>
+          <div class="link-code-row"><span>CÓDIGO</span><strong id="link-code" data-code="">--</strong></div>
+          <span id="link-status" class="link-status" role="status">Conectando ao servidor…</span>
+          <span id="link-url" class="link-url" hidden></span>
+          <span id="link-signal" class="link-signal" hidden></span>
+        </aside>
       </main>
 
       <div id="pause-menu" class="pause-overlay" hidden>

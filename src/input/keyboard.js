@@ -8,6 +8,7 @@ const keyMap = {
 export function createKeyboardInput() {
   const pressed = new Set();
   const onDown = (event) => {
+    if (event.defaultPrevented) return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) event.preventDefault();
     pressed.add(event.code);
   };

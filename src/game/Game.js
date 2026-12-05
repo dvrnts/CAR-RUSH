@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createTrack } from '../track/createTrack.js';
 import { createKart } from '../kart/createKart.js';
 import { updateKart } from '../kart/updateKart.js';
-import { createKeyboardInput } from '../input/keyboard.js';
+import { createInput } from '../input/createInput.js';
 import { createRaceProgress } from '../track/RaceProgress.js';
 import { createRival, getTrackPose } from '../ai/createRival.js';
 
@@ -16,7 +16,7 @@ const COUNTDOWN_SECONDS = 3;
 const GO_SECONDS = 0.8;
 const IDLE_CONTROLS = { throttle: 0, steer: 0, drift: false };
 
-export function createGame(container, onSpeedChange = () => {}, onRaceChange = () => {}, onPositionChange = () => {}, onPauseChange = () => {}, onCountdownChange = () => {}, onFinish = () => {}) {
+export function createGame(container, onSpeedChange = () => {}, onRaceChange = () => {}, onPositionChange = () => {}, onPauseChange = () => {}, onCountdownChange = () => {}, onFinish = () => {}, remoteInput = null) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#8fc9df');
   scene.fog = new THREE.Fog('#8fc9df', 95, 240);
@@ -61,7 +61,7 @@ export function createGame(container, onSpeedChange = () => {}, onRaceChange = (
   for (const rival of rivals) scene.add(rival.kart.group);
   onRaceChange(race.snapshot());
 
-  const input = createKeyboardInput();
+  const input = createInput(remoteInput);
   const clock = new THREE.Clock();
   const target = new THREE.Vector3();
   const cameraOffset = new THREE.Vector3(0, 4.8, -9.2);

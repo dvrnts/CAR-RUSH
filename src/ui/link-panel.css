@@ -1,0 +1,41 @@
+/*
+  Painel de pareamento do menu: código de 2 dígitos e estado do controle.
+  Texto secundário com no mínimo 14 px (norma de leitura a distância) e entrada animada só
+  com transform e opacity. Escondido em telas estreitas, onde o menu ocupa tudo.
+*/
+
+@keyframes link-panel-in { from { opacity: 0; transform: translateY(-12px); } }
+
+.link-panel {
+  position: absolute;
+  top: clamp(20px, 4vh, 44px);
+  right: clamp(24px, 5vw, 70px);
+  display: grid;
+  gap: 6px;
+  width: min(340px, 36vw);
+  padding: 16px 20px;
+  color: #153945;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 20px 6px 20px 6px;
+  background: linear-gradient(145deg, rgba(248,255,253,.96), rgba(220,244,244,.92));
+  box-shadow: 0 16px 44px rgba(0,25,43,.26);
+}
+.link-label { color: #167d98; font-size: 14px; font-weight: 900; letter-spacing: .14em; }
+.link-code-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.link-code-row > span { color: #577784; font-size: 14px; font-weight: 900; letter-spacing: .14em; }
+.link-code-row strong { font-size: 56px; font-weight: 1000; line-height: 1; letter-spacing: .12em; }
+.link-status { font-size: 16px; font-weight: 800; }
+.link-url { font-size: 14px; font-weight: 600; line-height: 1.4; color: #3d5d68; overflow-wrap: anywhere; }
+.link-signal { font-size: 14px; font-weight: 700; color: #1f7a52; }
+.link-panel.is-connected { border-color: #49ad7a; }
+.link-panel.is-connected .link-status { color: #1f7a52; }
+.link-panel.is-offline .link-status { color: #9a4a1f; }
+
+.menu-screen:not([hidden]) .link-panel { animation: link-panel-in .6s .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+@media (max-width: 900px), (max-height: 520px) {
+  .link-panel { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-screen:not([hidden]) .link-panel { animation: none; }
+}

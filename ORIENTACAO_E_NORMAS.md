@@ -77,8 +77,8 @@ Compatibilidade com qualquer TV, celular ou navegador não é garantida de iníc
 
 1. Fundo vivo do menu (modo vitrine com rivais correndo e câmera orbital), voo da câmera até a largada e transições entre telas, pausa e HUD — **implementado; menu, largada, pausa e retorno ao menu conferidos no navegador; movimento reduzido ainda pendente**.
 2. Modo solo completo: contagem regressiva 3‑2‑1‑GO com controles travados, cronômetro e tela de resultado (posição, tempo, correr de novo, menu) — **implementado; build e smoke test de inicialização, contagem, aceleração após a largada, reinício, pausa e retorno ao menu passaram; completar três voltas e validar a tela de resultado ainda está pendente**.
-3. Conexão com o celular: servidor local que entrega o jogo, sala com código de pareamento, página de controle com toque (direção, acelerar, frear, derrapar), comandos validados e reconexão — **próximo ciclo**.
-4. Menu operado por comandos abstratos (teclado e celular), foco visível e legibilidade para TV — pendente.
+3. Conexão com o celular: servidor local que entrega o jogo, sala com código de pareamento, página de controle com toque (direção, acelerar, frear, derrapar), comandos validados e reconexão — **fases 1 a 4 implementadas em código: pareamento, interface, controles de corrida e navegação por teclado/celular no menu, pausa e resultado. A build passa; falta validar o fluxo completo e a orientação em aparelhos reais.**
+4. Menu operado por comandos abstratos (teclado e celular), foco visível e legibilidade para TV — **implementado em código na fase 4 do [plano do controle](./PLANO_CONTROLE_CELULAR.md); falta validar o fluxo completo em aparelhos reais**.
 5. Multiplayer local: segundo kart (celular P2), colisões entre jogadores e tela dividida; modos P1 + P2 + CPU e duelo — pendente.
 6. Polimento: animação do kart (rodas, inclinação, campo de visão por velocidade), partículas, meios-fios, linha de largada, céu, minimapa e destaque de posição/volta — pendente.
 
@@ -97,7 +97,7 @@ Manter uma única simulação da corrida para todos os karts. A renderização p
 
 ### Tecnologias propostas
 
-Three.js, JavaScript, Vite, Node.js e Socket.IO formam uma base coerente para o protótipo. Rapier é opcional no começo: adotar quando colisões e resposta física justificarem a dependência. Antes disso, movimento arcade simples pode reduzir o trabalho de integração. Registrar a decisão quando houver evidência do protótipo.
+Three.js, JavaScript, Vite e Node.js formam uma base coerente para o protótipo. Para o controle por celular foi adotado WebSocket nativo, sem Socket.IO (decisão D4 do plano do controle); a troca por uma biblioteca continua possível. Rapier é opcional no começo: adotar quando colisões e resposta física justificarem a dependência. Antes disso, movimento arcade simples pode reduzir o trabalho de integração. Registrar a decisão quando houver evidência do protótipo.
 
 ## 6. Organização do código
 

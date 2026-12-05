@@ -98,6 +98,9 @@ body { min-width: 320px; }
 .pause-action:hover { background: #fff; transform: translateX(3px); }
 .pause-primary { color: #fff; border-color: #168ca4; background: #168ca4; }
 
+/* Foco visível para navegar pelas telas com teclado ou controle remoto. */
+button:focus-visible { position: relative; z-index: 1; outline: 3px solid #ffd64e; outline-offset: 4px; box-shadow: 0 0 0 6px rgba(13,39,49,.72); }
+
 @media (max-width: 680px) {
   .hud-overlay::before { height: 96px; }
   .lap-display { top: 18px; left: 15px; grid-template-columns: 25px auto; column-gap: 5px; }

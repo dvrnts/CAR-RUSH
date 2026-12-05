@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07121c" />
+    <title>CARRUSH — Controle</title>
+    <link rel="stylesheet" href="/src/controller/controller.css" />
+  </head>
+  <body>
+    <main id="pair-screen" class="screen">
+      <header class="brand">
+        <span class="logo">C</span>
+        <div><strong>CARRUSH</strong><small>CONTROLE</small></div>
+      </header>
+
+      <h1>Digite o código</h1>
+      <p class="hint">O código de 2 números aparece no canto da tela do jogo.</p>
+
+      <form id="pair-form" novalidate>
+        <label for="code-input" class="sr-only">Código de pareamento (2 números)</label>
+        <input id="code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="00" />
+        <button id="pair-button" class="primary" type="submit">Conectar</button>
+      </form>
+
+      <p id="pair-message" class="message" role="alert"></p>
+      <p id="link-state" class="link-state" role="status"></p>
+    </main>
+
+    <main id="connected-screen" class="screen" hidden>
+      <header class="controller-status">
+        <span class="brand-mark">C</span>
+        <strong>CARRUSH</strong>
+        <span id="controller-state" class="controller-state" role="status">CONECTADO · P1</span>
+      </header>
+
+      <section class="remote" aria-label="Controle CARRUSH inspirado no Wii Remote">
+        <div class="remote-lights" aria-label="Jogador 1 conectado">
+          <i class="is-on"></i><i></i><i></i><i></i>
+        </div>
+        <div class="remote-mark">CARRUSH <small>REMOTE</small></div>
+
+        <div class="dpad" aria-label="Direcional">
+          <button class="dpad-up" data-nav="up" type="button" aria-label="Navegar para cima">▲</button>
+          <button class="dpad-left" data-control="left" type="button" aria-label="Virar à esquerda">◀</button>
+          <span class="dpad-center" aria-hidden="true"></span>
+          <button class="dpad-right" data-control="right" type="button" aria-label="Virar à direita">▶</button>
+          <button class="dpad-down" data-nav="down" type="button" aria-label="Navegar para baixo">▼</button>
+        </div>
+
+        <div class="center-keys">
+          <button class="small-key" data-adjust="-1" type="button" aria-label="Diminuir sensibilidade">−</button>
+          <button class="small-key home-key" data-tap="home" type="button" aria-label="Pausar ou voltar ao menu">⌂</button>
+          <button class="small-key" data-adjust="1" type="button" aria-label="Aumentar sensibilidade">+</button>
+        </div>
+
+        <button id="drift-button" class="a-button" data-control="drift" type="button" aria-label="Derrapar">A</button>
+        <div class="right-keys">
+          <button id="brake-button" class="number-key" data-control="brake" type="button" aria-label="Frear e dar ré">1</button>
+          <button id="gas-button" class="number-key" data-control="gas" type="button" aria-label="Acelerar">2</button>
+        </div>
+        <button id="power-button" class="power-key" type="button" aria-label="Desconectar controle"><span></span></button>
+      </section>
+
+      <footer class="controller-footer">
+        <span id="sensitivity-label">DIREÇÃO · 70%</span>
+        <button id="leave-button" class="disconnect-link" type="button">Desconectar</button>
+      </footer>
+    </main>
+
+<script type="module" src="/src/controller/main.js"></script>
+  </body>
+</html>
